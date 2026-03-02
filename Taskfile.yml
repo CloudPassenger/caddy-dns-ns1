@@ -1,0 +1,21 @@
+version: "3"
+
+tasks:
+  xcaddy:
+    cmds:
+      - go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+
+  build:
+    deps: [xcaddy]
+    cmds:
+      - xcaddy build --with github.com/CloudPassenger/caddy-dns-ns1=. --with github.com/CloudPassenger/libdns-ns1=../libdns-ns1
+
+  test:
+    deps: [build]
+    cmds:
+      - go test ./...
+      - ./caddy list-modules | grep dns.providers.ns1 && echo "ns1 module is installed" || (echo "ns1 module not found" && exit 1)
+
+  default:
+    cmds:
+      - task: test
