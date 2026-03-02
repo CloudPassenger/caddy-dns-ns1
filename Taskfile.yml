@@ -2,15 +2,20 @@ version: "3"
 
 tasks:
   xcaddy:
+    desc: check xcaddy install
     cmds:
       - go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+    status:
+      - command -v xcaddy
 
   build:
+    desc: build caddy
     deps: [xcaddy]
     cmds:
-      - xcaddy build --with github.com/CloudPassenger/caddy-dns-ns1=. --with github.com/CloudPassenger/libdns-ns1=../libdns-ns1
+      - xcaddy build --with github.com/CloudPassenger/caddy-dns-ns1=.
 
   test:
+    desc: test
     deps: [build]
     cmds:
       - go test ./...

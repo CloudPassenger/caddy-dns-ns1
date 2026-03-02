@@ -33,13 +33,12 @@ func (p *Provider) Provision(ctx caddy.Context) error {
 	return nil
 }
 
-// UnmarshalCaddyfile sets up the DNS provider from Caddyfile tokens. Syntax:
+// UnmarshalCaddyfile sets up the DNS provider from Caddyfile tokens.
 //
-//	providername [<api_token>] {
-//	    api_token <api_token>
+//	ns1 [<api_key>] {
+//	    api_key <api_key>
+//	    timeout <duration>
 //	}
-//
-// **THIS IS JUST AN EXAMPLE AND NEEDS TO BE CUSTOMIZED.**
 func (p *Provider) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
 	for d.Next() {
 		if d.NextArg() {
@@ -53,17 +52,21 @@ func (p *Provider) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
 			case "api_key":
 				if d.NextArg() {
 					p.Provider.APIKey = d.Val()
+				} else {
+					return d.ArgErr()
 				}
 				if d.NextArg() {
 					return d.ArgErr()
 				}
 			case "timeout":
 				if d.NextArg() {
-					timeout, error := time.ParseDuration(d.Val())
-					if error != nil {
-						return error
+					timeout, err := time.ParseDuration(d.Val())
+					if err != nil {
+						return err
 					}
 					p.Provider.Timeout = timeout
+				} else {
+					return d.ArgErr()
 				}
 				if d.NextArg() {
 					return d.ArgErr()

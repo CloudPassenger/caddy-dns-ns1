@@ -3,6 +3,7 @@ package ns1
 import (
 	"os"
 	"testing"
+	"time"
 
 	ns1 "github.com/CloudPassenger/libdns-ns1"
 	"github.com/caddyserver/caddy/v2"
@@ -73,6 +74,9 @@ func TestTimeoutValid(t *testing.T) {
 	if err := p.UnmarshalCaddyfile(d); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	if p.Provider.Timeout != 5*time.Second {
+		t.Fatalf("expected timeout %s, got %s", 5*time.Second, p.Provider.Timeout)
+	}
 }
 
 func TestTimeoutInvalid(t *testing.T) {
@@ -82,6 +86,36 @@ func TestTimeoutInvalid(t *testing.T) {
 
 	if err := p.UnmarshalCaddyfile(d); err == nil {
 		t.Fatal("expected error for invalid timeout")
+	}
+}
+
+func TestAPIKeyMissingArg(t *testing.T) {
+	config := "ns1 abc123 {\n  api_key\n}"
+	d := caddyfile.NewTestDispenser(config)
+	p := Provider{&ns1.Provider{}}
+
+	if err := p.UnmarshalCaddyfile(d); err == nil {
+		t.Fatal("expected error for api_key without value")
+	}
+}
+
+func TestTimeoutMissingArg(t *testing.T) {
+	config := "ns1 abc123 {\n  timeout\n}"
+	d := caddyfile.NewTestDispenser(config)
+	p := Provider{&ns1.Provider{}}
+
+	if err := p.UnmarshalCaddyfile(d); err == nil {
+		t.Fatal("expected error for timeout without value")
+	}
+}
+
+func TestTimeoutTooManyArgs(t *testing.T) {
+	config := "ns1 abc123 {\n  timeout 5s extra\n}"
+	d := caddyfile.NewTestDispenser(config)
+	p := Provider{&ns1.Provider{}}
+
+	if err := p.UnmarshalCaddyfile(d); err == nil {
+		t.Fatal("expected error for timeout with extra argument")
 	}
 }
 

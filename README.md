@@ -1,23 +1,12 @@
-**DEVELOPER INSTRUCTIONS:**
+NS1 module for Caddy
+====================
 
-- Update module name in go.mod
-- Update dependencies to latest versions
-- Update name and year in license
-- Customize configuration and Caddyfile parsing
-- Update godocs / comments (especially provider name and nuances)
-- Update README and remove this section
-
----
-
-\<PROVIDER\> module for Caddy
-===========================
-
-This package contains a DNS provider module for [Caddy](https://github.com/caddyserver/caddy). It can be used to manage DNS records with \<PROVIDER\>.
+This package contains a DNS provider module for [Caddy](https://github.com/caddyserver/caddy). It can be used to manage DNS records on NS1 through [libdns-ns1](https://github.com/CloudPassenger/libdns-ns1).
 
 ## Caddy module name
 
 ```
-dns.providers.provider_name
+dns.providers.ns1
 ```
 
 ## Config examples
@@ -26,15 +15,16 @@ To use this module for the ACME DNS challenge, [configure the ACME issuer in you
 
 ```json
 {
-	"module": "acme",
-	"challenges": {
-		"dns": {
-			"provider": {
-				"name": "provider_name",
-				"api_token": "YOUR_PROVIDER_API_TOKEN"
-			}
-		}
-	}
+  "module": "acme",
+  "challenges": {
+    "dns": {
+      "provider": {
+        "name": "ns1",
+        "api_key": "NS1_API_KEY",
+        "timeout": "30s"
+      }
+    }
+  }
 }
 ```
 
@@ -42,14 +32,28 @@ or with the Caddyfile:
 
 ```
 # globally
-{
-	acme_dns provider_name ...
+acme_dns ns1 {
+    api_key {env.NS1_API_KEY}
+    timeout 30s
 }
 ```
 
 ```
 # one site
 tls {
-	dns provider_name ...
+    dns ns1 {
+        api_key {env.NS1_API_KEY}
+        timeout 30s
+    }
 }
 ```
+
+You can replace `{env.NS1_API_KEY}` with an explicit API key value if you prefer.
+
+## Authenticating
+
+See the [libdns-ns1 README](https://github.com/CloudPassenger/libdns-ns1) for credential and permission details.
+
+## Development
+
+Use `task` to run unit tests and xcaddy integration checks.
